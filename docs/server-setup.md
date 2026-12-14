@@ -19,3 +19,9 @@ openssl req -x509 -nodes -days 365 -newkey rsa:2048 -subj /CN=devops.local \
   -addext subjectAltName=DNS:devops.local -keyout /etc/ssl/private/devops.key \
   -out /etc/ssl/certs/devops.crt
 ```
+
+## 9. Контейнеризация
+
+Docker Engine 29.1.3 и Compose 2.40.3 установлены из репозиториев Ubuntu пакетами docker.io и docker-compose-v2. Docker управляется через sudo. Проект расположен в /home/devops/course/app. Файл .env создаётся на сервере и имеет режим 600.
+
+Flask слушает порт 5000 внутри контейнера. Публикация ограничена 127.0.0.1:5000. PostgreSQL доступен приложению по DNS-имени db в сети Compose, порт на хосте не опубликован. Том db_data хранит данные БД. Nginx передаёт запросы /app/ на http://127.0.0.1:5000/.
