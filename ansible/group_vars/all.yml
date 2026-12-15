@@ -1,0 +1,6 @@
+---
+app_image: "ghcr.io/makeno921/devops-ci-app"
+app_tag: "db039c2e50fb52a2b69098728a633f1798a269f5"
+app_container_name: "devops-ci-app"
+app_host_port: 5000
+app_internal_port: 5000
