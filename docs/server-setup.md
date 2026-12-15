@@ -25,3 +25,18 @@ openssl req -x509 -nodes -days 365 -newkey rsa:2048 -subj /CN=devops.local \
 Docker Engine 29.1.3 и Compose 2.40.3 установлены из репозиториев Ubuntu пакетами docker.io и docker-compose-v2. Docker управляется через sudo. Проект расположен в /home/devops/course/app. Файл .env создаётся на сервере и имеет режим 600.
 
 Flask слушает порт 5000 внутри контейнера. Публикация ограничена 127.0.0.1:5000. PostgreSQL доступен приложению по DNS-имени db в сети Compose, порт на хосте не опубликован. Том db_data хранит данные БД. Nginx передаёт запросы /app/ на http://127.0.0.1:5000/.
+## 10. Ansible
+
+Проект размещён в `ansible/`. Управляющий узел — Ubuntu с Ansible и коллекциями из `requirements.yml`. Узел назначения для ПР № 11 — чистая копия ВМ с адресом Host-only `192.168.56.150`, порт SSH `22`. Первый запуск использует учётную запись `student` из `inventory/bootstrap.ini`. Для последующих запусков `ansible.cfg` выбирает `inventory/prod.ini`, учётную запись `devops` и локальный SSH-ключ `~/.ssh/devops_vm`.
+
+Роль `base` устанавливает системные зависимости и Docker Engine. Роль `ssh` настраивает ключ `devops`, sudo, SSH и UFW. Роль `nginx` создаёт обратный прокси, а `app` загружает конкретный образ и запускает контейнер.
+
+Образ `ghcr.io/makeno921/devops-ci-app:db039c2e50fb52a2b69098728a633f1798a269f5` публикует приложение на `127.0.0.1:5000` ВМ. С управляющего узла здоровье проверяется через Nginx по `http://192.168.56.150/health`.
+
+```bash
+cd ansible
+ansible-galaxy collection install -r requirements.yml
+ansible-playbook -i inventory/bootstrap.ini site.yml --ask-pass --ask-become-pass
+ansible-playbook site.yml
+ansible-playbook verify.yml
+```
